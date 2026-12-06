@@ -15,7 +15,8 @@
     "test": "jest",
     "test:ci": "jest --ci --coverage",
     "gen:api": "orval --config orval.config.ts",
-    "e2e": "maestro test .maestro"
+    "e2e": "maestro test .maestro",
+    "sync:api": "curl -fsSL \"${MOVERA_API_SPEC_URL:-https://raw.githubusercontent.com/genzo61/yektemak-autonomous-pallet-robot-/movera/docs/api/openapi.yaml}\" -o api/openapi.yaml"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",

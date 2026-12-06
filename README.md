@@ -1,15 +1,23 @@
 # Movera mobil
 
-Operatörler için Expo uygulaması (`com.movera.app`). Filo backend'ine (`fleet/`) yalnızca REST API v2 ve
-canlı WebSocket (`/api/v2/ws`) üzerinden bağlanır; ROS'a ya da `web/`'e bağımlılığı yoktur.
+Operatörler ve saha teknisyenleri için Expo uygulaması (`com.movera.app`). Filo backend'ine yalnızca REST API v2
+ve canlı WebSocket (`/api/v2/ws`) üzerinden bağlanır; ROS'a ya da web paneline bağımlılığı yoktur.
+Backend ve ROS köprüsü ana repodadır:
+[genzo61/yektemak-autonomous-pallet-robot-](https://github.com/genzo61/yektemak-autonomous-pallet-robot-) (`fleet/`).
+Web paneli: [genzo61/Fleet_Manegment_Web](https://github.com/genzo61/Fleet_Manegment_Web).
 
-**Ekranlar:** giriş, robot listesi (canlı durum), yeni taşıma siparişi, açık alarmlar (çözme), ayarlar
-(backend adresi, isteğe bağlı API anahtarı, çıkış).
+**Ekranlar:** giriş, robot listesi (canlı durum), yeni taşıma siparişi, açık alarmlar (çözme), öngörüler
+(ML özetleri, öneriler, talep tahmini, anomali ve batarya sağlığı), bakım (iş emri tamamlama ve açma, plan
+durumları), ayarlar (backend adresi, isteğe bağlı API anahtarı, çıkış).
+
+| Öngörüler | Bakım |
+|---|---|
+| <img src="docs/images/mobile-insights.png" width="280"> | <img src="docs/images/mobile-maintenance.png" width="280"> |
 
 **Yığın:** Expo SDK 58 (React Native 0.88, React 19.3), Expo Router (dosya tabanlı, `Stack.Protected` ile
 oturum koruması), TanStack Query 5, Zustand 5 (ayarlar AsyncStorage'da kalıcı, API anahtarı
 expo-secure-store'da), NativeWind 4 (Tailwind CSS 3.4, NativeWind 4'ün desteklediği sürüm), Zod 4.
-API istemcisi web ile aynı sözleşmeden (`../docs/api/openapi.yaml`) orval ile üretilir.
+API istemcisi backend'den üretilen OpenAPI şemasından (`api/openapi.yaml`) orval ile üretilir.
 
 ## Geliştirme
 
@@ -19,6 +27,7 @@ npm start            # Expo geliştirme sunucusu (Expo Go ya da development buil
 npm run typecheck
 npm run lint
 npm test             # Jest (jest-expo) + React Native Testing Library
+npm run sync:api     # ana repodan güncel API şemasını indirir (MOVERA_API_SPEC_URL ile değiştirilebilir)
 npm run gen:api      # src/api/generated yeniden üretilir (elle düzenlemeyin)
 ```
 
@@ -40,7 +49,8 @@ Telefonla denemek için backend'i ağdan erişilebilir başlatın (`--host 0.0.0
 Emülatörde uygulama kurulu ve backend çalışıyorken:
 
 ```bash
-(cd ../web && npm run build && uv run --project ../fleet movera-fleet --config e2e/fixtures/fleet.yaml --host 0.0.0.0)
+# backend (ana repo yan klasörde):
+uv run --project ../yektemak-autonomous-pallet-robot-/fleet movera-fleet --config e2e/fixtures/fleet.yaml --host 0.0.0.0
 maestro test .maestro                    # varsayılan backend: http://10.0.2.2:18091
 maestro test -e BACKEND_URL=http://192.168.1.10:18091 .maestro
 ```

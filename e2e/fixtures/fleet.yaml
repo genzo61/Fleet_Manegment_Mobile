@@ -1,0 +1,11 @@
+# Maestro uctan uca testleri icin filo backend'i: ROS koprusu yok (clock: wall), bellek modu.
+# Yollar repo kokune gore. Backend ana repodaki fleet/ klasorudur:
+#   uv run --project ../yektemak-autonomous-pallet-robot-/fleet movera-fleet --config e2e/fixtures/fleet.yaml --host 0.0.0.0
+stations_file: e2e/fixtures/stations.yaml
+erp_locations_file: e2e/fixtures/erp_locations.yaml
+robots: [robot1, robot2]
+homes: [CH_1, CH_2]
+db_path: ""
+users_file: e2e/fixtures/users.yaml
+api_port: 18091
+clock: wall

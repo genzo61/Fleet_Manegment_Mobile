@@ -2,7 +2,7 @@
 // Ciktiyi elle duzenleme; CI uretip fark olmadigini kontrol eder.
 import { defineConfig } from "orval";
 
-const input = { target: "../docs/api/openapi.yaml" };
+const input = { target: "api/openapi.yaml" };
 
 export default defineConfig({
   movera: {

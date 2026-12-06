@@ -1,0 +1,57 @@
+# Movera mobil CI: lint + tip kontrolu + Jest (kapsam) + Android paketi derlemesi (Metro + Hermes).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BACKEND_REPO: genzo61/yektemak-autonomous-pallet-robot-
+  BACKEND_REF: movera
+
+jobs:
+  mobile:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Uretilmis API istemcisi guncel mi
+        run: |
+          npm run gen:api
+          git diff --exit-code -- src/api/generated
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:ci
+      - name: Android paketi derlenir mi (Metro + Hermes)
+        run: npx expo export --platform android --output-dir /tmp/expo-android
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mobile-coverage
+          path: coverage/lcov.info
+          if-no-files-found: ignore
+
+  api-drift:
+    # Ana repodaki API semasi degistiyse uyarir (istemciyi `npm run sync:api && npm run gen:api` ile guncelleyin).
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Sema ana repoyla ayni mi
+        run: |
+          curl -fsSL "https://raw.githubusercontent.com/${BACKEND_REPO}/${BACKEND_REF}/docs/api/openapi.yaml" -o /tmp/openapi.yaml
+          if ! diff -q api/openapi.yaml /tmp/openapi.yaml; then
+            echo "::warning::api/openapi.yaml ana repodan farkli: npm run sync:api && npm run gen:api"
+          fi

@@ -1,0 +1,32 @@
+# Haftalik bagimlilik guncellemeleri; kucuk/yama surumleri tek PR'da gruplanir.
+version: 2
+updates:
+  # Expo SDK ile kilitli paketler (expo, react-native, expo-*, react) SDK yukseltmesiyle (npx expo install --fix)
+  # birlikte guncellenir; Dependabot onlari tek tek yukseltmez.
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    ignore:
+      - dependency-name: "expo"
+      - dependency-name: "expo-*"
+      - dependency-name: "react"
+      - dependency-name: "react-dom"
+      - dependency-name: "react-native"
+      - dependency-name: "react-native-*"
+      - dependency-name: "@react-native-async-storage/async-storage"
+      - dependency-name: "@expo/*"
+      - dependency-name: "jest-expo"
+      - dependency-name: "babel-preset-expo"
+      - dependency-name: "eslint-config-expo"
+    groups:
+      mobile-minor:
+        update-types: [minor, patch]
+    commit-message: { prefix: "chore" }
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message: { prefix: "chore(ci)" }
